@@ -1,0 +1,57 @@
+data:
+  raw_path: "data/raw/data.csv"
+  processed_dir: "data/processed"
+  train_file: "data/processed/train.csv"
+  test_file: "data/processed/test.csv"
+  ltv_file: "data/processed/ltv_summary.csv"
+  # Temporal cut-off: use last N days as observation window for churn label
+  churn_window_days: 90      # predict churn in next 90 days
+  observation_cutoff_days: 90 # last 90 days of data used for labeling
+
+features:
+  rfm:
+    recency_col: "recency_days"
+    frequency_col: "frequency"
+    monetary_col: "avg_order_value"
+  categorical:
+    - "top_country"
+  numeric:
+    - "recency_days"
+    - "frequency"
+    - "avg_order_value"
+    - "total_spend"
+    - "tenure_days"
+    - "unique_products"
+    - "unique_invoices"
+    - "avg_items_per_order"
+
+models:
+  churn:
+    path: "models/churn_xgboost.pkl"
+    n_estimators: 400
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    eval_metric: "auc"
+    early_stopping_rounds: 30
+    test_size: 0.2
+    random_state: 42
+  ltv:
+    path: "models/ltv_gamma.pkl"
+    penalizer_coef: 0.01
+    time_horizon_months: 12
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  churn_high_threshold: 0.7
+  churn_medium_threshold: 0.4
+
+mlflow:
+  experiment_name: "customer_churn_ltv"
+  tracking_uri: "mlruns"
+
+monitoring:
+  drift_report_dir: "monitoring/reports"
+  reference_data_path: "data/processed/train.csv"

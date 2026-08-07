@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  churn-ltv-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: customer-churn-ltv-api:1.0.0
+    container_name: churn-ltv-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - CHURN_HIGH_THRESHOLD=0.7
+      - CHURN_MEDIUM_THRESHOLD=0.4
+    volumes:
+      # Mount processed data and MLflow runs for persistence
+      - ./data/processed:/app/data/processed:ro
+      - ./models:/app/models:ro
+      - ./mlruns:/app/mlruns
+      - ./monitoring/reports:/app/monitoring/reports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+
+  # Optional: MLflow tracking server
+  mlflow-server:
+    image: python:3.11-slim
+    container_name: mlflow-server
+    working_dir: /mlflow
+    command: >
+      sh -c "pip install mlflow --quiet &&
+             mlflow server --host 0.0.0.0 --port 5000
+             --backend-store-uri /mlflow/mlruns
+             --default-artifact-root /mlflow/mlruns"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+    restart: unless-stopped
+    profiles:
+      - monitoring  # Only starts with: docker compose --profile monitoring up
