@@ -355,8 +355,7 @@ customer-churn-ltv-pipeline/
 ├── Dockerfile                  # Multi-stage build (builder + python:3.11-slim)
 ├── docker-compose.yml          # Local stack orchestration
 ├── requirements.txt            # Pinned production dependencies
-├── PROJECT_METRICS.md          # Auto-generated benchmark report
-└── INTERVIEW_STUDY_GUIDE.md    # MLOps/ML system design interview prep
+
 ```
 
 ---
