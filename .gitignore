@@ -26,3 +26,7 @@ models/*.pkl
 .env
 .DS_Store
 Thumbs.db
+
+# Private documents — kept locally only, not published to GitHub
+INTERVIEW_STUDY_GUIDE.md
+PROJECT_METRICS.md
